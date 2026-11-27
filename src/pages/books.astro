@@ -1,0 +1,20 @@
+---
+// Every book I'd recommend. The home page shows only the latest few.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { books } from '../data/books';
+---
+
+<BaseLayout title="Books I'd recommend" description="Books I'd recommend.">
+  <div class="container list-page">
+    <h1>Books I'd recommend</h1>
+    <ul>
+      {books.map((b) => (
+        <li>
+          <span class="title">{b.title}</span>
+          <span class="by">{b.by}</span>
+          {b.note && <p class="note">{b.note}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

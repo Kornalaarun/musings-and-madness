@@ -1,0 +1,21 @@
+---
+// Every paper on the shelf. The home page shows only the latest few.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { papershelf } from '../data/papershelf';
+---
+
+<BaseLayout title="Papershelf" description="Papers I've read and found interesting.">
+  <div class="container list-page">
+    <h1>Papershelf</h1>
+    <p class="lede">Papers I've read and found interesting.</p>
+    <ul>
+      {papershelf.map((p) => (
+        <li>
+          <a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a>
+          <span class="by">{p.by}, {p.year}</span>
+          {p.note && <p class="note">{p.note}</p>}
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>

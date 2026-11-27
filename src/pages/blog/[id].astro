@@ -2,6 +2,7 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE, BASE } from '../../site.config';
+import { getPosts } from '../../lib/posts';
 
 export async function getStaticPaths() {
   const isDev = import.meta.env.DEV;
@@ -18,7 +19,15 @@ export async function getStaticPaths() {
 const { post } = Astro.props;
 const { Content } = await render(post);
 
-const { title, description, date, originalDate, topics, placeholder } = post.data;
+const { title, description, date, originalDate, placeholder, trail } = post.data;
+
+// Keep reading: posts this one led to (hand-picked), otherwise its neighbours in time.
+const all = await getPosts();
+const here = all.findIndex((p) => p.id === post.id);
+const minutes = all[here]?.minutes ?? 1;
+const picked = trail?.length ? all.filter((p) => trail.includes(p.id)) : [];
+const next = picked.length > 0 ? picked : [all[here - 1], all[here + 1]].filter((p) => p !== undefined);
+
 
 const dateStr = date.toLocaleDateString('en-GB', {
   day: 'numeric',
@@ -45,29 +54,13 @@ const canonicalUrl = `${SITE.url}/blog/${post.id}`;
   <div class="container">
     <article class="article">
       <header class="article__header">
-        <a class="article__back" href={`${BASE}writing`}>← Musings</a>
         <h1 class="article__title">{title}</h1>
-        <div class="article__meta">
-          {originalDate ? (
-            <>
-              <span>Originally written <time datetime={originalDate.toISOString().slice(0, 10)}>{originalDateStr}</time></span>
-              <span aria-hidden="true">·</span>
-              <span>Published <time datetime={date.toISOString().slice(0, 10)}>{dateStr}</time></span>
-            </>
-          ) : (
-            <time datetime={date.toISOString().slice(0, 10)}>{dateStr}</time>
-          )}
-          {topics && topics.length > 0 && (
-            <>
-              <span aria-hidden="true">·</span>
-              <ul class="article__topics">
-                {topics.map((t) => (
-                  <li class="article__topic">{t}</li>
-                ))}
-              </ul>
-            </>
-          )}
-        </div>
+        {description && <p class="article__sub">{description}</p>}
+        <p class="article__meta">
+          <time datetime={(originalDate ?? date).toISOString().slice(0, 10)}>{originalDateStr ?? dateStr}</time>
+          <span aria-hidden="true">·</span>
+          <span>{minutes} min read</span>
+        </p>
       </header>
 
       {placeholder && (
@@ -81,6 +74,20 @@ const canonicalUrl = `${SITE.url}/blog/${post.id}`;
       <div class="prose">
         <Content />
       </div>
+
+      {next.length > 0 && (
+        <nav class="trail" aria-label="Keep reading">
+          <p class="trail__label">{picked.length > 0 ? 'This led to' : 'Keep reading'}</p>
+          <ul>
+            {next.map((p) => (
+              <li>
+                <a href={`${BASE}blog/${p.id}`}>{p.data.title}</a>
+                <span>{p.data.description}</span>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </article>
   </div>
 </BaseLayout>

@@ -11,6 +11,8 @@ const blog = defineCollection({
     topics: z.array(z.string()).optional(),
     draft: z.boolean().default(false),
     placeholder: z.boolean().default(false),
+    // Ids of the posts this one led to, chosen by hand. Shown at the end as a trail.
+    trail: z.array(z.string()).optional(),
   }),
 });
 

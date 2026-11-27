@@ -1,31 +1,22 @@
 /* ─── Design tokens ───────────────────────────────────────────────────────── */
 :root {
-  --bg:          #faf8f4;
-  --bg-subtle:   #f2ede5;
-  --text:        #2d2a27;
-  --text-muted:  #6e6860;
-  --accent:      #b07340;
-  --border:      #e5ddd2;
-  --link:        #8b5e3c;
-  --link-hover:  #b07340;
+  /* Warm and quiet: cream paper, brown-black ink, one terracotta for links. */
+  --bg:          #faf5ec;
+  --bg-subtle:   #f2ebdf;
+  --text:        #2a231d;
+  --text-muted:  #7a6d60;
+  --accent:      #a8502e;
+  --border:      #e6dccd;
+  --link:        #a8502e;
+  --link-hover:  #7f3a1f;
   --code-bg:     #eee9e0;
   --selection-bg: #f0dfc8;
   --paper:       #fffdf8;
   --ink:         #1c1f1d;
 
-  /* Madness half: engineering paper and drafting ink, not a dark mode. */
-  --madness-bg:    #edf0ec;
-  --madness-grid:  rgba(47, 93, 124, 0.09);
-  --madness-rule:  rgba(47, 93, 124, 0.2);
-  --madness-text:  #232a2c;
-  --madness-muted: #56615d;
-  --madness-faint: #6f7a75;
-  --signal:        #2f5d7c;
-  --shipped:       #4d7a4a;
-
-  --serif: 'Fraunces', Georgia, 'Times New Roman', serif;
+  --serif: 'Newsreader', Georgia, 'Times New Roman', serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
+  --mono: 'IBM Plex Mono', 'Cascadia Code', Consolas, 'Courier New', monospace;
   --hand: 'Caveat', 'Segoe Print', cursive;
 
   --size-sm:   0.875rem;
@@ -111,7 +102,8 @@ img { max-width: 100%; height: auto; display: block; }
 /* ─── Layout helpers ──────────────────────────────────────────────────────── */
 .container {
   width: 100%;
-  max-width: var(--max-layout);
+  /* One reading column everywhere: header, pages and footer all line up with the text. */
+  max-width: calc(var(--max-prose) + 2 * var(--space-6));
   margin-inline: auto;
   padding-inline: var(--space-6);
 }
@@ -120,8 +112,7 @@ main { flex: 1; }
 
 /* ─── Site header ─────────────────────────────────────────────────────────── */
 .site-header {
-  border-bottom: 1px solid var(--border);
-  padding-block: var(--space-4);
+  padding-block: var(--space-8) 0;
 }
 
 .site-header__inner {
@@ -134,7 +125,7 @@ main { flex: 1; }
 
 .site-header__brand {
   font-family: var(--serif);
-  font-size: var(--size-lg);
+  font-size: var(--size-base);
   font-weight: normal;
   color: var(--text);
   text-decoration: none;
@@ -142,28 +133,8 @@ main { flex: 1; }
 }
 .site-header__brand:hover { color: var(--accent); }
 
-.site-header__nav {
-  display: flex;
-  gap: var(--space-6);
-  align-items: baseline;
-}
-
-.site-header__nav a {
-  font-family: var(--sans);
-  font-size: var(--size-sm);
-  color: var(--text-muted);
-  text-decoration: none;
-  letter-spacing: 0.03em;
-  text-transform: uppercase;
-}
-.site-header__nav a:hover,
-.site-header__nav a[aria-current="page"] {
-  color: var(--accent);
-}
-
 /* ─── Site footer ─────────────────────────────────────────────────────────── */
 .site-footer {
-  border-top: 1px solid var(--border);
   padding-block: var(--space-8);
   margin-top: var(--space-24);
 }
@@ -203,25 +174,20 @@ main { flex: 1; }
   margin-bottom: var(--space-12);
 }
 
-.article__back {
-  font-family: var(--sans);
-  font-size: var(--size-sm);
-  color: var(--text-muted);
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-bottom: var(--space-8);
-  letter-spacing: 0.02em;
-}
-.article__back:hover { color: var(--accent); }
-
 .article__title {
-  font-size: clamp(var(--size-2xl), 5vw, var(--size-4xl));
+  font-size: clamp(var(--size-2xl), 5vw, var(--size-3xl));
   letter-spacing: -0.02em;
   margin-bottom: var(--space-4);
   line-height: 1.1;
   font-weight: normal;
+}
+
+.article__sub {
+  font-style: italic;
+  font-size: var(--size-lg);
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: var(--space-4);
 }
 
 .article__meta {
@@ -232,21 +198,6 @@ main { flex: 1; }
   font-family: var(--sans);
   font-size: var(--size-sm);
   color: var(--text-muted);
-}
-
-.article__topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  list-style: none;
-}
-
-.article__topic {
-  background: var(--bg-subtle);
-  border: 1px solid var(--border);
-  padding: 0.1em 0.5em;
-  border-radius: var(--radius);
-  letter-spacing: 0.02em;
 }
 
 .article__placeholder-notice {
@@ -435,55 +386,82 @@ main { flex: 1; }
 }
 
 @media (max-width: 30rem) {
-  .site-header__nav { gap: var(--space-4); flex-wrap: wrap; }
 }
 
-.site-footer__links {
-  display: flex;
-  gap: var(--space-8);
-  margin-left: auto;
-  margin-right: var(--space-8);
+.site-footer__inner { justify-content: flex-start; column-gap: var(--space-6); }
+
+/* ─── Progressive disclosure in posts ─────────────────────────────────────── */
+/* The source a post grew from: folded away under the finished thought. */
+.prose details.source {
+  margin-top: var(--space-12);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-4);
 }
-.site-footer__links a {
-  font-family: var(--sans);
+.prose details.source > summary {
+  cursor: pointer;
+  font-family: var(--mono);
   font-size: var(--size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-muted);
-  text-decoration: none;
+  list-style: none;
 }
-.site-footer__links a:hover { color: var(--accent); }
+.prose details.source > summary::before { content: '+ '; }
+.prose details.source[open] > summary::before { content: '– '; }
+.prose details.source[open] > summary { margin-bottom: var(--space-6); }
 
-/* ─── Page head (shared by Musings / Madness / About) ────────────────────── */
-.hand {
+/* A margin note, one tap away from the line it was written against. */
+.prose details.aside {
+  margin: calc(var(--space-6) * -0.5) 0 var(--space-6) var(--space-6);
+}
+.prose details.aside > summary {
+  cursor: pointer;
+  display: inline;
   font-family: var(--hand);
-  font-size: 1.35rem;
-  color: var(--accent);
-  display: inline-block;
-  transform: rotate(-3deg);
-}
-
-.page-head {
-  padding-block: var(--space-16) var(--space-8);
-}
-.page-head__title {
-  font-size: clamp(2.5rem, 7vw, 4rem);
-  line-height: 1;
-  letter-spacing: -0.02em;
-  margin-block: var(--space-2) var(--space-4);
-}
-.page-head__title--musings { font-style: italic; }
-.page-head__title--madness { font-family: var(--mono); letter-spacing: -0.05em; }
-.page-head__lede {
   font-size: var(--size-lg);
-  line-height: 1.6;
-  max-width: 34rem;
+  color: var(--accent);
+  list-style: none;
 }
+.prose details.aside > summary::-webkit-details-marker,
+.prose details.source > summary::-webkit-details-marker { display: none; }
+.prose details.aside p {
+  font-family: var(--hand);
+  font-size: var(--size-xl);
+  line-height: 1.35;
+  color: var(--accent);
+  border-left: 1px solid var(--border);
+  padding-left: var(--space-3);
+  margin: var(--space-2) 0 0;
+}
+.prose details.aside[open] > summary { opacity: 0.6; }
 
-/* Graph paper for the Madness half */
-.graph-paper {
-  background-color: var(--madness-bg);
-  background-image:
-    linear-gradient(var(--madness-grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--madness-grid) 1px, transparent 1px);
-  background-size: 22px 22px;
-  color: var(--madness-text);
+/* Where a post led: hand-picked next steps. */
+.trail {
+  max-width: var(--max-prose);
+  margin-top: var(--space-12);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border);
 }
+.trail__label {
+  font-family: var(--mono);
+  font-size: var(--size-sm);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: var(--space-2);
+}
+.trail ul { list-style: none; padding: 0; margin: 0; }
+.trail li { display: grid; gap: 0.1rem; margin-bottom: var(--space-4); }
+.trail li a { font-size: var(--size-lg); }
+.trail li span { font-size: var(--size-sm); color: var(--text-muted); line-height: 1.55; }
+
+/* ─── Full lists (Papershelf, Books) ──────────────────────────────────────── */
+.list-page { padding-block: var(--space-12) var(--space-8); }
+.list-page h1 { font-size: var(--size-3xl); font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; }
+.list-page .lede { margin-top: var(--space-2); color: var(--text-muted); }
+.list-page ul { list-style: none; margin-top: var(--space-8); border-top: 1px solid var(--border); }
+.list-page li { display: grid; gap: 0.1rem; padding-block: var(--space-4); border-bottom: 1px solid var(--border); }
+.list-page li > a, .list-page .title { font-size: var(--size-lg); color: var(--text); text-decoration: none; }
+.list-page li > a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
+.list-page .by { font-size: var(--size-sm); color: var(--text-muted); }
+.list-page .note { margin-top: var(--space-2); font-size: var(--size-base); line-height: 1.6; }
