@@ -3,7 +3,7 @@ title: "Nothing is Final"
 description: "Random flowing thoughts on what I want from life, human connection, and living through it all."
 date: 2026-09-18
 originalDate: 2021-10-28
-topics: ["reflections"]
+topics: ["reflections", "life"]
 ---
 
 What is my story? What do I want from life? I have a lot of things most people aspire for and I am grateful for it. Of course I want to earn more money, it would be dishonest to convince myself otherwise. But that is not a strong motivator. It does not help me go to bed happy or motivate me to wake up early.

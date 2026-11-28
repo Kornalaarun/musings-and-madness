@@ -455,6 +455,9 @@ main { flex: 1; }
 .trail li a { font-size: var(--size-lg); }
 .trail li span { font-size: var(--size-sm); color: var(--text-muted); line-height: 1.55; }
 
+/* The home page index is wider than the reading column; its footer lines up with it. */
+.container--wide { max-width: calc(60rem + 2 * var(--space-6)); }
+
 /* ─── Full lists (Papershelf, Books) ──────────────────────────────────────── */
 .list-page { padding-block: var(--space-12) var(--space-8); }
 .list-page h1 { font-size: var(--size-3xl); font-weight: 400; line-height: 1.15; letter-spacing: -0.015em; }

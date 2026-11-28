@@ -3,7 +3,7 @@ title: "Chasing Constructs"
 description: "On what we chase, and whether a more universal identity might last longer."
 date: 2026-09-17
 originalDate: 2025-03-22
-topics: ["bites", "reflections"]
+topics: ["bites", "reflections", "life"]
 ---
 
 Everyone is chasing something. Independent of what people are chasing and the intensity, at a fundamental level the chase is the same.

@@ -1,143 +1,128 @@
 ---
-// Home: the logbook. Every post as a timeline, with papers and books I'd recommend on the side.
+// Home: an index by topic, then papers and books. Each post appears exactly once, under the
+// first topic in TOPICS that it's tagged with; topics with no posts are simply not shown.
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { SITE, BASE } from '../site.config';
 import { getPosts } from '../lib/posts';
 import { papershelf } from '../data/papershelf';
 import { books } from '../data/books';
 
+// Topics shown on the home page, in this order. The key is the tag used in a post's `topics`.
+const TOPICS: { tag: string; label: string }[] = [
+  { tag: 'life', label: 'Life' },
+  { tag: 'work', label: 'Work' },
+  { tag: 'learning', label: 'Learning' },
+  { tag: 'thinking', label: 'Thinking' },
+  { tag: 'tech', label: 'Tech' },
+  { tag: 'movies', label: 'Movies' },
+  { tag: 'building', label: 'Building' },
+  { tag: 'books', label: 'Book notes' },
+];
+const SHELF = 5;
+
 const posts = await getPosts();
-
-const dayMonth = (d: Date) => d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', timeZone: 'UTC' });
-// The side column shows the latest few of each; the full lists have their own pages.
-const SIDE_LIMIT = 5;
-
-const years = [...new Set(posts.map((p) => p.written.getUTCFullYear()))];
+const topicOf = (topics: string[] = []) => TOPICS.find((t) => topics.includes(t.tag))?.tag ?? 'life';
+const sections = TOPICS
+  .map((t) => ({ ...t, posts: posts.filter((p) => topicOf(p.data.topics) === t.tag) }))
+  .filter((s) => s.posts.length > 0);
 ---
 
 <BaseLayout title={SITE.title} description={SITE.description} home>
-  <div class="container logbook">
+  <div class="container home">
 
     <header class="intro">
       <h1>{SITE.title}</h1>
       <p class="intro__line">{SITE.byline}</p>
       {SITE.bio && <p class="intro__bio">{SITE.bio}</p>}
+      <nav class="jump" aria-label="Topics">
+        {sections.map((s) => <a href={`#${s.tag}`}>{s.label}</a>)}
+        {papershelf.length > 0 && <a href="#papershelf">Papershelf</a>}
+        {books.length > 0 && <a href="#books">Bookshelf</a>}
+      </nav>
     </header>
 
     <div class="layout">
-      <section class="log" aria-label="Writing">
-        {years.map((y) => (
-          <div class="year">
-            <h2 class="year__n">{y}</h2>
-            <ol>
-              {posts.filter((p) => p.written.getUTCFullYear() === y).map((p) => (
-                <li class="entry">
-                  <h3><a href={`${BASE}blog/${p.id}`}>{p.data.title}</a></h3>
-                  <p>{p.data.description}</p>
-                  <span class="meta">
-                    <time datetime={p.written.toISOString().slice(0, 10)}>{dayMonth(p.written)}</time> · {p.minutes} min read
-                  </span>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ))}
-      </section>
-
-      <aside class="side">
-        {papershelf.length > 0 && (
-          <section aria-labelledby="shelf-title">
-            <h2 id="shelf-title" class="side__label">Papershelf</h2>
-            <ul>
-              {papershelf.slice(0, SIDE_LIMIT).map((p) => (
-                <li>
-                  <a href={p.url} target="_blank" rel="noopener noreferrer">{p.title}</a>
-                  <span>{p.by}, {p.year}</span>
-                  {p.note && <p class="side__note">{p.note}</p>}
-                </li>
-              ))}
-            </ul>
-            <a class="side__all" href={`${BASE}papershelf`}>All papers &rarr;</a>
-          </section>
-        )}
-        {books.length > 0 && (
-          <section aria-labelledby="books-title">
-            <h2 id="books-title" class="side__label">Books I'd recommend</h2>
-            <ul>
-              {books.slice(0, SIDE_LIMIT).map((b) => (
-                <li>
-                  <span class="side__title">{b.title}</span>
-                  <span>{b.by}</span>
-                  {b.note && <p class="side__note">{b.note}</p>}
-                </li>
-              ))}
-            </ul>
-            <a class="side__all" href={`${BASE}books`}>All books &rarr;</a>
-          </section>
-        )}
-      </aside>
+    <div class="index">
+      {sections.map((s) => (
+        <section class="topic" aria-labelledby={s.tag}>
+          <h2 id={s.tag}>{s.label} <span class="count">{s.posts.length}</span></h2>
+          <ul>
+            {s.posts.map((p) => (
+              <li><a href={`${BASE}blog/${p.id}`} title={p.data.description}>{p.data.title}</a> <span>{p.minutes}m</span></li>
+            ))}
+          </ul>
+        </section>
+      ))}
     </div>
+
+    <aside class="shelves" aria-label="Shelves">
+      {papershelf.length > 0 && (
+        <section class="topic" aria-labelledby="papershelf">
+          <h2 id="papershelf">Papershelf <span class="count">{papershelf.length}</span></h2>
+          <ul>
+            {papershelf.slice(0, SHELF).map((p) => (
+              <li><a href={p.url} target="_blank" rel="noopener noreferrer" title={p.note}>{p.title}</a> <span>{p.by}, {p.year}</span></li>
+            ))}
+          </ul>
+          <a class="all" href={`${BASE}papershelf`}>All papers &rarr;</a>
+        </section>
+      )}
+      {books.length > 0 && (
+        <section class="topic" aria-labelledby="books">
+          <h2 id="books">Bookshelf <span class="count">{books.length}</span></h2>
+          <ul>
+            {books.slice(0, SHELF).map((b) => (
+              <li><span class="book" title={b.note}>{b.title}</span> <span>{b.by}</span></li>
+            ))}
+          </ul>
+          <a class="all" href={`${BASE}books`}>All books &rarr;</a>
+        </section>
+      )}
+    </aside>
+    </div>
+
   </div>
 </BaseLayout>
 
-
 <style>
-  /* Wider than the reading column: the timeline on the left, a narrow shelf on the right. */
-  .logbook { max-width: calc(58rem + 2 * var(--space-6)); padding-block: var(--space-16) var(--space-8); }
+  .home { max-width: calc(60rem + 2 * var(--space-6)); padding-block: var(--space-16) var(--space-8); }
 
   .intro h1 { font-size: var(--size-2xl); font-weight: 500; line-height: 1.2; letter-spacing: -0.01em; }
   .intro__line { margin-top: var(--space-1); font-style: italic; color: var(--text-muted); }
   .intro__bio { margin-top: var(--space-6); max-width: 36rem; line-height: 1.7; }
 
-  .layout {
-    margin-top: var(--space-12);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 15rem;
-    gap: var(--space-12);
-    align-items: start;
-  }
+  /* A quiet row of jump links to each topic below. */
+  .jump { margin-top: var(--space-6); display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); }
+  .jump a { font-size: var(--size-sm); color: var(--link); text-decoration: none; }
+  .jump a:hover { text-decoration: underline; text-underline-offset: 0.15em; }
 
-  /* Timeline: the year sits in its own gutter beside that year's posts. */
-  .year {
-    display: grid;
-    grid-template-columns: 4.5rem minmax(0, 1fr);
-    gap: var(--space-4);
-    border-top: 1px solid var(--border);
-    padding-block: var(--space-4) var(--space-6);
-  }
-  .year__n { font-family: var(--mono); font-size: 0.8rem; font-weight: 400; color: var(--text-muted); padding-top: 0.3rem; }
-  .year ol { list-style: none; display: grid; gap: var(--space-6); }
-  .entry h3 { font-size: 1.2rem; font-weight: 500; line-height: 1.35; }
-  .entry h3 a { color: inherit; text-decoration: none; }
-  .entry h3 a:hover { color: var(--link); }
-  .entry p { margin-top: 0.15rem; font-size: 1rem; line-height: 1.6; color: var(--text-muted); }
-  .meta { display: block; margin-top: 0.3rem; font-family: var(--mono); font-size: 0.72rem; color: var(--text-muted); }
-
-  .side { position: sticky; top: var(--space-8); display: grid; gap: var(--space-8); }
-  .side__label {
-    font-family: var(--mono);
-    font-size: 0.72rem;
+  /* The index: topics flow into as many columns as fit, never split across a column. */
+  .index { columns: 15rem; column-gap: var(--space-12); }
+  .topic { break-inside: avoid; margin-bottom: var(--space-8); border-top: 1px solid var(--border); padding-top: var(--space-3); }
+  .topic h2 {
+    font-variant: small-caps;
+    font-size: var(--size-lg);
     font-weight: 500;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    border-top: 1px solid var(--border);
-    padding-top: var(--space-4);
-    margin-bottom: var(--space-3);
+    letter-spacing: 0.04em;
+    text-transform: lowercase;
+    margin-bottom: var(--space-2);
   }
-  .side ul { list-style: none; display: grid; gap: var(--space-3); }
-  .side li { display: grid; gap: 0.05rem; line-height: 1.4; }
-  .side li a, .side__title { font-size: 1rem; color: var(--text); }
-  .side li a { text-decoration: none; }
-  .side li a:hover { color: var(--link); text-decoration: underline; text-underline-offset: 0.15em; }
-  .side li span:not(.side__title) { font-size: 0.85rem; color: var(--text-muted); }
-  .side__all { display: inline-block; margin-top: var(--space-3); font-family: var(--mono); font-size: 0.72rem; color: var(--link); }
-  .side__note { margin-top: 0.3rem; font-size: 0.88rem; line-height: 1.5; font-style: italic; color: var(--text); }
+  .count { font-family: var(--mono); font-size: 0.7rem; font-variant: normal; letter-spacing: 0; color: var(--text-muted); vertical-align: 0.15em; }
 
+  .topic ul { list-style: none; display: grid; gap: var(--space-1); }
+  .topic li { line-height: 1.45; }
+  .topic li a { color: var(--text); text-decoration: none; }
+  .topic li a:hover { color: var(--link); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.15em; }
+  .topic li span:not(.book) { font-family: var(--mono); font-size: 0.7rem; color: var(--text-muted); white-space: nowrap; }
+
+  /* Writing on the left; the two shelves share one column on the right, set apart by space and a rule. */
+  .layout { margin-top: var(--space-12); display: grid; grid-template-columns: minmax(0, 1fr) 16rem; gap: var(--space-16); align-items: start; }
+  .shelves { border-left: 1px solid var(--border); padding-left: var(--space-8); display: grid; gap: var(--space-8); }
+  .shelves .topic { margin-bottom: 0; border-top: 0; padding-top: 0; }
+  .book { color: var(--text); font-size: inherit; }
   @media (max-width: 52rem) {
-    .layout { grid-template-columns: 1fr; }
-    .side { position: static; }
+    .layout { grid-template-columns: 1fr; gap: var(--space-8); }
+    .shelves { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: var(--space-6); }
   }
-  @media (max-width: 520px) {
-    .year { grid-template-columns: 1fr; gap: var(--space-2); }
-  }
+  .all { display: inline-block; margin-top: var(--space-2); font-family: var(--mono); font-size: 0.72rem; color: var(--link); }
 </style>

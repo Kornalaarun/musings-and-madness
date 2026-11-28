@@ -87,7 +87,7 @@ const fullTitle = title === SITE.title ? title : `${title} — ${SITE.title}`;
 
 
     <footer class="site-footer">
-      <div class="container">
+      <div class:list={['container', { 'container--wide': home }]}>
         <div class="site-footer__inner">
           <span class="site-footer__copy">
             &copy; {new Date().getFullYear()} {SITE.author}

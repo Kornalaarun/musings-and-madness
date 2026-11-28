@@ -3,7 +3,7 @@ title: "On Motivation, Work, and Design"
 description: "A weekly reflection on what drives hard work, how to approach feedback, and how to engage with design."
 date: 2026-09-17
 originalDate: 2021-05-12
-topics: ["reflections"]
+topics: ["reflections", "work"]
 ---
 
 ## On Motivation

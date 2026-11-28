@@ -3,7 +3,7 @@ title: "On Consistency"
 description: "Sustainable efforts compound. Finite time and energy mean you have to choose wisely."
 date: 2026-09-17
 originalDate: 2022-06-01
-topics: ["bites", "reflections"]
+topics: ["bites", "reflections", "work"]
 ---
 
 Consistent sustainable efforts compound in the long run. There is so much to learn that you will never know everything. Increasing the no of hours will not change that, it will just ramp up stress. Blaming yourself will not change that, if anything it will take away your time.

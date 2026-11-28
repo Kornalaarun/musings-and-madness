@@ -3,7 +3,7 @@ title: "Salvaging the Day"
 description: "On the perfectionist trap of treating anything less than 100% as failure — and how to reset."
 date: 2026-09-18
 originalDate: 2021-03-14
-topics: ["reflections"]
+topics: ["reflections", "work"]
 ---
 
 If something seems off the mark, my head uses it as an excuse to give up and let things go to hell. This is why if a day starts on a bad note, there is no attempt to salvage the rest of the day. If you break one habit, or fall into old patterns once, the entire day is already registered as a failure. If both 30% and 80% are treated as failure your day becomes either 100% or 0%. This is the perfectionist mentality that causes more bad than good.

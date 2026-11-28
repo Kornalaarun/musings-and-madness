@@ -3,7 +3,7 @@ title: "The Case for Wandering"
 description: "Efficient lists will only take you so far. Wandering is the essential counter-balance."
 date: 2026-09-17
 originalDate: 2021-10-02
-topics: ["reflections"]
+topics: ["reflections", "life"]
 ---
 
 All of us have a tall list of things we want to do, things we want to learn, things we want to read and so on. Being ambitious is not at all bad. However your efficient lists will only take you so far.
